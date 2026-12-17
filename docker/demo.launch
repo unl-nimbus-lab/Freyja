@@ -1,0 +1,44 @@
+<launch>
+  <!-- Headless closed-loop demo: upstream freyja_controller.launch + a simulated
+       multirotor (freyja_sim.py) that stands in for Vicon + autopilot. -->
+  <arg name="scenario"          default="hover" />
+  <arg name="total_mass"        default="0.95" />
+  <arg name="use_examples"      default="true" />
+  <arg name="example_number"    default="0" />   <!-- 0 hover, 1 circle1 (upstream example.launch) -->
+  <arg name="use_waypoint"      default="false" />
+  <arg name="bias_compensation" default="auto" />
+  <arg name="wind_n"            default="0.0" />  <!-- constant disturbance force [N] -->
+  <arg name="wind_e"            default="0.0" />
+  <arg name="duration"          default="30.0" />
+  <arg name="settle"            default="10.0" />
+  <arg name="goal"              default="[]" />
+  <arg name="out_dir"           default="" />
+
+  <include file="$(find freyja_configfiles)/../freyja_controller.launch">
+    <arg name="autopilot"            value="sim" />  <!-- neither asctec nor arducopter: no handler/mavros -->
+    <arg name="vicon_topic"          value="/vicon/SIM/SIM" />
+    <arg name="total_mass"           value="$(arg total_mass)" />
+    <arg name="use_examples"         value="$(arg use_examples)" />
+    <arg name="example_number"       value="$(arg example_number)" />
+    <arg name="use_waypoint_handler" value="$(arg use_waypoint)" />
+    <arg name="bias_compensation"    value="$(arg bias_compensation)" />
+  </include>
+
+  <!-- upstream example waypoint publisher (TIME mode: 10 m climb in 10 s) -->
+  <node name="waypoint_provider_node" pkg="freyja_examples" type="waypoint_provider.py"
+        if="$(arg use_waypoint)">
+    <param name="waypoint_mode" value="0" type="int" />
+  </node>
+
+  <node name="freyja_sim" pkg="freyja_demo" type="freyja_sim.py" output="screen" required="true">
+    <param name="scenario"    value="$(arg scenario)" />
+    <param name="vicon_topic" value="/vicon/SIM/SIM" />
+    <param name="mass"        value="$(arg total_mass)" />
+    <param name="wind_n"      value="$(arg wind_n)" />
+    <param name="wind_e"      value="$(arg wind_e)" />
+    <param name="duration"    value="$(arg duration)" />
+    <param name="settle"      value="$(arg settle)" />
+    <rosparam param="goal" subst_value="true">$(arg goal)</rosparam>
+    <param name="out_dir"     value="$(arg out_dir)" />
+  </node>
+</launch>
