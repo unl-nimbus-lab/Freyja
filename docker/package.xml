@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>freyja_demo</name>
+  <version>0.0.1</version>
+  <description>Headless closed-loop demo for Freyja (simulated multirotor + launch files), used by the Docker image.</description>
+  <maintainer email="noreply@example.com">replication</maintainer>
+  <license>GPLv3</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>freyja_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>freyja_examples</exec_depend>
+  <exec_depend>freyja_configfiles</exec_depend>
+</package>
